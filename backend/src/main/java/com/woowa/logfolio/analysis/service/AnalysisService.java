@@ -8,10 +8,12 @@ import com.woowa.logfolio.ai.AnalysisRequestedEvent;
 import com.woowa.logfolio.experience.entity.Experience;
 import com.woowa.logfolio.experience.repository.ExperienceRepository;
 import com.woowa.logfolio.file.entity.ProjectFile;
+import com.woowa.logfolio.file.repository.ProjectFileRepository;
 import com.woowa.logfolio.file.service.ProjectFileService;
 import com.woowa.logfolio.project.entity.Project;
 import com.woowa.logfolio.project.service.ProjectService;
 import com.woowa.logfolio.quicklog.entity.QuickLog;
+import com.woowa.logfolio.quicklog.repository.QuickLogRepository;
 import com.woowa.logfolio.quicklog.service.QuickLogService;
 import com.woowa.logfolio.review.entity.GapQuestion;
 import com.woowa.logfolio.review.repository.GapQuestionRepository;
@@ -46,6 +48,8 @@ public class AnalysisService {
     private final ProjectService projectService;
     private final ProjectFileService fileService;
     private final QuickLogService quickLogService;
+    private final ProjectFileRepository fileRepository;
+    private final QuickLogRepository quickLogRepository;
     private final GapQuestionRepository gapQuestionRepository;
     private final JdbcTemplate jdbcTemplate;
     private final ApplicationEventPublisher eventPublisher;
@@ -60,12 +64,22 @@ public class AnalysisService {
         if (!RUN_TYPES.contains(runType)) throw badRequest("runType은 PROJECT_INITIAL 또는 PROJECT_INCREMENTAL이어야 합니다.");
 
         AnalysisRun run = runRepository.save(new AnalysisRun(project, runType));
-        for (UUID fileId : safe(fileIds)) {
+        List<UUID> requestedFileIds = safe(fileIds);
+        List<UUID> requestedQuickLogIds = safe(quickLogIds);
+        if (requestedFileIds.isEmpty() && requestedQuickLogIds.isEmpty()) {
+            requestedFileIds = fileRepository
+                    .findAllByProjectIdAndUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(projectId, userId)
+                    .stream().map(ProjectFile::getId).toList();
+            requestedQuickLogIds = quickLogRepository
+                    .findAllByUserIdAndProjectIdAndDeletedAtIsNullOrderByCreatedAtDesc(userId, projectId)
+                    .stream().map(QuickLog::getId).toList();
+        }
+        for (UUID fileId : requestedFileIds) {
             ProjectFile file = fileService.findOwned(userId, fileId);
             requireSameProject(projectId, file.getProject().getId(), "분석 파일");
             run.addInputFile(file);
         }
-        for (UUID logId : safe(quickLogIds)) {
+        for (UUID logId : requestedQuickLogIds) {
             QuickLog log = quickLogService.findOwned(userId, logId);
             if (log.getProject() == null) throw badRequest("프로젝트에 연결되지 않은 Quick Log는 분석할 수 없습니다.");
             requireSameProject(projectId, log.getProject().getId(), "Quick Log");
