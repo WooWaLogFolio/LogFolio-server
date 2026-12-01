@@ -147,6 +147,25 @@ public class AnalysisService {
         return CandidateResponse.from(candidate);
     }
 
+    /** Applies several card selections from the same AI review in one request. */
+    @Transactional
+    public List<CandidateResponse> decideAll(UUID userId, UUID runId, List<CandidateDecision> decisions) {
+        findRun(userId, runId);
+        List<CandidateResponse> updated = new ArrayList<>();
+        for (CandidateDecision decision : safe(decisions)) {
+            if (decision == null || decision.candidateId() == null) {
+                throw badRequest("후보 ID는 필수입니다.");
+            }
+            ExperienceCandidate candidate = findCandidate(userId, decision.candidateId());
+            if (!candidate.getAnalysisRun().getId().equals(runId)) {
+                throw badRequest("후보가 해당 분석 실행에 속하지 않습니다.");
+            }
+            updated.add(decide(userId, decision.candidateId(), decision.title(), decision.summary(),
+                    decision.draftContent(), decision.decision(), decision.targetExperienceId()));
+        }
+        return updated;
+    }
+
     @Transactional
     public CandidateResponse reviewCandidate(UUID userId, UUID candidateId, String title, String summary,
                                              Map<String, Object> draftContent, String status) {
@@ -299,6 +318,8 @@ public class AnalysisService {
         }
     }
     public record FinalizeResult(List<UUID> createdExperienceIds, List<UUID> updatedExperienceIds) {}
+    public record CandidateDecision(UUID candidateId, String decision, UUID targetExperienceId,
+                                    String title, String summary, Map<String, Object> draftContent) {}
     public record AnalysisRunResponse(UUID id, UUID projectId, String runType, String status, String modelVersion,
                                       String summary, String informationNeed, String informationNeedReason,
                                       String noUpdateReason, List<Map<String, Object>> sourceWarnings,

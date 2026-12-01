@@ -58,6 +58,7 @@ X-XSRF-TOKEN: {token}
 - `GET /api/analysis-runs/{runId}`: 처리 상태 폴링
 - `GET /api/analysis-runs/{runId}/candidates`: 발견한 경험 후보
 - `PUT /api/experience-candidates/{candidateId}`: 후보 수정/포함/제외
+- `PUT /api/analysis-runs/{runId}/experience-candidates/decisions`: 여러 후보를 한 번에 선택/제외
 - `POST /api/analysis-runs/{runId}/finalize`: 포함 후보를 경험 카드로 생성
 
 분석 실행 상태는 `QUEUED -> PROCESSING -> COMPLETED|FAILED`, 후보 상태는 `PENDING -> INCLUDED|EXCLUDED`입니다.

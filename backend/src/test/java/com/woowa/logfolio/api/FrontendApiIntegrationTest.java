@@ -190,12 +190,17 @@ class FrontendApiIntegrationTest {
                                   "candidateType":"NEW","matchConfidence":0.91,"matchReason":"새 경험",
                                   "title":"핵심 기능 결정","summary":"인터뷰 기반 결정",
                                   "draftContent":{"action":"우선순위를 정함","result":"MVP 범위 확정"}
+                                },{
+                                  "candidateType":"NEW","matchConfidence":0.88,"matchReason":"별도 경험",
+                                  "title":"사용자 인터뷰 정리","summary":"인터뷰 인사이트를 정리함",
+                                  "draftContent":{"action":"인터뷰 내용을 분류함"}
                                 }]}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$[0].candidateType").value("NEW"))
                 .andReturn().getResponse().getContentAsString();
         String candidateId = JsonPath.read(candidatesJson, "$[0].id");
+        String secondCandidateId = JsonPath.read(candidatesJson, "$[1].id");
 
         mockMvc.perform(put("/api/experience-candidates/{candidateId}/decision", candidateId)
                         .with(authentication(auth)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -203,12 +208,24 @@ class FrontendApiIntegrationTest {
                                 {"decision":"CREATE_NEW"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("CREATE_NEW"));
+                .andExpect(jsonPath("$.status").value("CREATE_NEW"))
+                .andExpect(jsonPath("$.summary").value("인터뷰 기반 결정"));
+
+        mockMvc.perform(put("/api/analysis-runs/{runId}/experience-candidates/decisions", runId)
+                        .with(authentication(auth)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"decisions":[{
+                                  "candidateId":"%s","decision":"CREATE_NEW"
+                                }]}
+                                """.formatted(secondCandidateId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("CREATE_NEW"))
+                .andExpect(jsonPath("$[0].summary").value("인터뷰 인사이트를 정리함"));
 
         String finalizeJson = mockMvc.perform(post("/api/analysis-runs/{runId}/finalize", runId)
                         .with(authentication(auth)).with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.createdExperienceIds.length()").value(1))
+                .andExpect(jsonPath("$.createdExperienceIds.length()").value(2))
                 .andExpect(jsonPath("$.updatedExperienceIds.length()").value(0))
                 .andReturn().getResponse().getContentAsString();
         String experienceId = JsonPath.read(finalizeJson, "$.createdExperienceIds[0]");
