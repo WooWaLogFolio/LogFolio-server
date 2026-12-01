@@ -85,7 +85,7 @@ def test_source_content_hash_must_be_lowercase_sha256() -> None:
     assert source.content_hash == "a" * 64
 
 
-def test_response_accepts_at_most_three_candidates_and_two_questions() -> None:
+def test_response_accepts_at_most_five_candidates_and_two_questions() -> None:
     candidates = [
         ExperienceCandidate(
             candidate_id=uuid4(),
@@ -93,7 +93,7 @@ def test_response_accepts_at_most_three_candidates_and_two_questions() -> None:
             summary="인증 기능 구현 경험",
             claims=[make_claim()],
         )
-        for index in range(3)
+        for index in range(5)
     ]
     questions = [
         GapQuestion(
@@ -113,8 +113,23 @@ def test_response_accepts_at_most_three_candidates_and_two_questions() -> None:
         questions=questions,
     )
 
-    assert len(response.candidates) == 3
+    assert len(response.candidates) == 5
     assert len(response.questions) == 2
+
+    with pytest.raises(ValidationError):
+        AnalysisResponse(
+            analysis_run_id=uuid4(),
+            project_id=uuid4(),
+            summary="프로젝트 분석 초안",
+            candidates=candidates + [
+                ExperienceCandidate(
+                    candidate_id=uuid4(),
+                    title="여섯 번째 경험",
+                    summary="독립 경험",
+                    claims=[make_claim()],
+                )
+            ],
+        )
 
 
 def test_question_candidate_must_reference_returned_candidate() -> None:

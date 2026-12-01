@@ -80,7 +80,7 @@ class AnalysisOrchestrator:
         ]
         merged.sort(key=lambda chunk: (chunk.distance, str(chunk.chunk_id)))
 
-        # Reserve up to three discovery chunks per input Source before filling the
+        # Reserve up to five discovery chunks per input Source before filling the
         # remaining context by semantic distance. One representative was too
         # fragile: a dominant experience could hide independent material elsewhere
         # in the same Source or in another file.
@@ -92,7 +92,7 @@ class AnalysisOrchestrator:
                 for chunk in merged
                 if chunk.source_id == source_id
                 and AnalysisPurpose.EXPERIENCE_DISCOVERY in chunk.purposes
-            ][:3]
+            ][:5]
             if not discovery_chunks:
                 discovery_chunks = [
                     chunk for chunk in merged if chunk.source_id == source_id
@@ -458,7 +458,7 @@ class AnalysisOrchestrator:
             source_chunks = await self._rag_service.retrieve_source_chunks(
                 request.project_id,
                 [source_id],
-                limit=min(3, self._max_grounded_chunks),
+                limit=min(5, self._max_grounded_chunks),
             )
             fallback_chunks.extend(self._build_source_fallback_chunks(source_chunks))
         grounded_chunks = self._ensure_source_coverage(

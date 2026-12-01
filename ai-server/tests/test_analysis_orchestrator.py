@@ -320,7 +320,7 @@ async def test_orchestrator_reserves_multiple_discovery_chunks_per_source() -> N
         for source_id in (first_source_id, second_source.source_id)
     }
     assert selected_discovery_counts == {
-        first_source_id: 3,
+        first_source_id: 5,
         second_source.source_id: 3,
     }
 

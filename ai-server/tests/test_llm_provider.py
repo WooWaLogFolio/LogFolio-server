@@ -69,7 +69,8 @@ def test_system_policy_requires_korean_user_facing_output() -> None:
 def test_system_policy_preserves_multi_source_candidate_detail() -> None:
     assert "must never reduce the detail of an individual candidate" in SYSTEM_POLICY
     assert "one broad portfolio-style summary" in SYSTEM_POLICY
-    assert "three strongest evidence-grounded experiences" in SYSTEM_POLICY
+    assert "five strongest evidence-grounded experiences" in SYSTEM_POLICY
+    assert "internally enumerate every distinct experience cluster" in SYSTEM_POLICY
     assert "Claim for every evidence-supported section" in SYSTEM_POLICY
     assert "Spring stores one draft value per section" in SYSTEM_POLICY
 
