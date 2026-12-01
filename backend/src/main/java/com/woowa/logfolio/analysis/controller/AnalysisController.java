@@ -30,7 +30,7 @@ public class AnalysisController {
 
     @PostMapping("/projects/{projectId}/analysis-runs")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @Operation(summary = "프로젝트 AI 분석 요청", description = "첫 분석은 PROJECT_INITIAL, 이후 분석은 PROJECT_INCREMENTAL로 자동 지정됩니다.")
+    @Operation(summary = "프로젝트 AI 분석 요청", description = "첫 분석은 PROJECT_INITIAL, 이후 분석은 PROJECT_INCREMENTAL로 자동 지정됩니다. fileIds와 quickLogIds를 생략하면 프로젝트의 모든 활성 자료를 분석합니다.")
     public AnalysisService.AnalysisRunResponse start(@AuthenticationPrincipal LogfolioOAuth2User principal,
                                                      @PathVariable UUID projectId,
                                                      @Valid @RequestBody(required = false) StartRequest body) {

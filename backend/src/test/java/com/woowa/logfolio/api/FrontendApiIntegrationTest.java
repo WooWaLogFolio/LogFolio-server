@@ -175,11 +175,16 @@ class FrontendApiIntegrationTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String quickLogId = JsonPath.read(logJson, "$.id");
 
+        mockMvc.perform(post("/api/quick-logs").with(authentication(auth)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"content":"배포 과정의 오류를 정리하고 재발 방지 절차를 만들었다.","projectId":"%s"}
+                                """.formatted(projectId)))
+                .andExpect(status().isCreated());
+
         String runJson = mockMvc.perform(post("/api/projects/{projectId}/analysis-runs", projectId)
                         .with(authentication(auth)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"quickLogIds":["%s"]}
-                                """.formatted(quickLogId)))
+                        .content("{}"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.runType").value("PROJECT_INITIAL"))
                 .andReturn().getResponse().getContentAsString();
@@ -255,7 +260,7 @@ class FrontendApiIntegrationTest {
         String experienceId = JsonPath.read(finalizeJson, "$.createdExperienceIds[0]");
 
         mockMvc.perform(get("/api/experiences/{id}/evidence", experienceId).with(authentication(auth)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].quickLogId").value(quickLogId));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
         mockMvc.perform(get("/api/experiences/{id}/gap-questions", experienceId).with(authentication(auth)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(questionId.toString()))
