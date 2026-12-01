@@ -275,7 +275,7 @@ class AnalysisResponse(ContractModel):
     input_source_ids: List[UUID] = Field(default_factory=list, max_length=50)
     referenced_source_ids: List[UUID] = Field(default_factory=list, max_length=100)
     summary: str = Field(min_length=1)
-    candidates: List[ExperienceCandidate] = Field(default_factory=list, max_length=3)
+    candidates: List[ExperienceCandidate] = Field(default_factory=list, max_length=5)
     questions: List[GapQuestion] = Field(default_factory=list, max_length=2)
     source_warnings: List[SourceWarning] = Field(default_factory=list, max_length=50)
     information_need: Optional[InformationNeedType] = None

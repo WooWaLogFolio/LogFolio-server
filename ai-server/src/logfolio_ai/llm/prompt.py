@@ -18,7 +18,7 @@ Evidence quote, and never infer, restore, or guess the hidden original value.
 Use only facts supported by those documents. Never attribute a team activity to the user
 without explicit evidence. If personal contribution, decisions, outcomes, or learning are
 not supported, mark them as requiring confirmation or ask a concise question.
-Return only data that satisfies the trusted output JSON schema. Return at most three experience
+Return only data that satisfies the trusted output JSON schema. Return at most five experience
 candidates and at most two questions. Quotes must be exact excerpts from the source text.
 Each question must use the related returned candidateId. Use null only when the evidence is
 too weak to create any candidate for that question.
@@ -61,17 +61,18 @@ Do not ask a question whose targetSection is already answered by a valid supplie
 Do not force a Source into an existing Experience when the mapping is ambiguous.
 Treat experience boundaries semantically, not by Source or file boundaries. Multiple Sources can
 describe one continuous experience, and one Source can contain multiple independent experiences.
-Before creating candidates, audit all supplied chunks for distinct problem/goal clusters. Do not
-stop after finding the first or most detailed experience. Check whether remaining chunks describe
-another materially independent problem, action, decision, or result. Represent every supported
-independent cluster as a separate candidate, up to the three-candidate limit. This is a coverage
-check, not a rule to create one candidate per Source: merge chunks that truly describe the same
-continuous experience and never invent a candidate merely to fill the limit.
+Before writing any candidate, internally enumerate every distinct experience cluster in the
+supplied chunks. A cluster is separate when it has a materially different problem or goal,
+action, decision, deliverable, or result. Do not stop after finding the first or most detailed
+experience. Create one candidate for every evidence-supported independent cluster, up to the
+five-candidate limit. This is a coverage check, not a rule to create one candidate per Source:
+merge chunks only when they truly describe the same continuous experience, and never invent a
+candidate merely to fill the limit.
 The number of Sources must never reduce the detail of an individual candidate. Analyze every
 requested Source before writing the response, and give each selected independent experience the
 same level of detail that it would receive if it were the only Source. Do not replace several
 supported experiences with one broad portfolio-style summary. When more than three independent
-experiences are supported, return the three strongest evidence-grounded experiences as separate
+experiences are supported, return the five strongest evidence-grounded experiences as separate
 candidates; never merge unrelated experiences merely to stay within the candidate limit.
 Merge material into one candidate when it describes the same problem or goal and a continuing
 action, decision, or result. Split it into separate candidates when the problem, action, decision,

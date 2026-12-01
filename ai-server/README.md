@@ -134,7 +134,7 @@ MVP는 Top K 5와 정확 Cosine 검색으로 시작합니다. HNSW는 데이터�
 
 외부 LLM은 Provider 인터페이스 뒤에 분리하여 공급자나 모델이 변경되더라도 분석 흐름 전체를 다시 작성하지 않도록 설계합니다.
 
-분석 Orchestrator는 여러 검색 목적에서 같은 Chunk가 발견되면 한 번만 전달하고, 해당 Chunk가 어떤 목적으로 검색됐는지 함께 기록합니다. 기본적으로 거리순 최대 15개 Chunk만 LLM에 전달하며 원본 문서 전체는 전달하지 않습니다.
+분석 Orchestrator는 여러 검색 목적에서 같은 Chunk가 발견되면 한 번만 전달하고, 해당 Chunk가 어떤 목적으로 검색됐는지 함께 기록합니다. 기본적으로 거리순 최대 25개 Chunk만 LLM에 전달하며 원본 문서 전체는 전달하지 않습니다.
 
 ### LLM Provider and environments
 
@@ -424,7 +424,7 @@ LOGFOLIO_AI_EMBEDDING_BATCH_SIZE=16
 LOGFOLIO_AI_DATABASE_URL=postgresql://postgres:password@localhost:5432/logfolio
 LOGFOLIO_AI_VECTOR_DIMENSION=768
 LOGFOLIO_AI_RETRIEVAL_TOP_K=5
-LOGFOLIO_AI_MAX_GROUNDED_CHUNKS=15
+LOGFOLIO_AI_MAX_GROUNDED_CHUNKS=25
 LOGFOLIO_AI_EXISTING_EXPERIENCE_MATCH_DISTANCE=0.4
 LOGFOLIO_AI_PROJECT_SOURCE_MATCH_DISTANCE=0.65
 LOGFOLIO_AI_MAX_RELATED_EXPERIENCES=3
