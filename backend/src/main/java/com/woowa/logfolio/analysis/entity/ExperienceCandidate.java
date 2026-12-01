@@ -59,7 +59,9 @@ public class ExperienceCandidate {
     @PrePersist void onCreate() { createdAt = LocalDateTime.now(); }
     public void review(String title, String summary, Map<String, Object> draftContent, String status) {
         if (title != null && !title.isBlank()) this.title = title;
-        this.summary = summary;
+        // A decision-only request is what the experience-card selection UI sends.
+        // Do not discard the summary that AI generated in that case.
+        if (summary != null) this.summary = summary;
         if (draftContent != null) this.draftContent = new LinkedHashMap<>(draftContent);
         this.status = status;
     }
