@@ -214,6 +214,18 @@ class FrontendApiIntegrationTest {
         String candidateId = JsonPath.read(candidatesJson, "$[0].id");
         String secondCandidateId = JsonPath.read(candidatesJson, "$[1].id");
 
+        // Multiple selected candidates require an explicit question target; an
+        // unscoped question must not be copied to every created experience.
+        analysisService.recordAiResponse(user.getId(), UUID.fromString(runId), "분석 요약", "USER_ANSWER",
+                "개인 기여 확인 필요", null, List.of(quickLogId), List.of(quickLogId), List.of(),
+                List.of(Map.of(
+                        "questionId", questionId.toString(),
+                        "candidateId", candidateId,
+                        "targetSection", "CONTRIBUTION",
+                        "question", "직접 담당한 역할은 무엇인가요?",
+                        "suggestedAnswers", List.of("기능 우선순위 결정")
+                )), Map.of());
+
         mockMvc.perform(put("/api/experience-candidates/{candidateId}/decision", candidateId)
                         .with(authentication(auth)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
