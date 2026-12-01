@@ -85,6 +85,15 @@ public class AnalysisController {
                 body.decision(), body.targetExperienceId());
     }
 
+    @PutMapping("/analysis-runs/{runId}/experience-candidates/decisions")
+    @Operation(summary = "여러 경험 후보 선택", description = "경험 다듬기에서 선택한 여러 후보를 한 번에 반영합니다.")
+    public List<AnalysisService.CandidateResponse> decideAll(@AuthenticationPrincipal LogfolioOAuth2User principal,
+                                                              @PathVariable UUID runId,
+                                                              @Valid @RequestBody CandidateDecisionsRequest body) {
+        return service.decideAll(principal.getUserId(), runId,
+                body.decisions().stream().map(CandidateDecisionItem::toService).toList());
+    }
+
     @Deprecated
     @PutMapping("/experience-candidates/{candidateId}")
     @Operation(summary = "경험 후보 수정 및 포함 여부 결정(구버전)", deprecated = true,
@@ -126,6 +135,16 @@ public class AnalysisController {
     public record CandidateDecisionRequest(
             @NotBlank @Schema(allowableValues = {"CREATE_NEW", "MERGE_EXISTING", "EXCLUDED"}) String decision,
             UUID targetExperienceId, String title, String summary, Map<String, Object> draftContent) {}
+
+    public record CandidateDecisionsRequest(@NotNull @Size(min = 1) List<@Valid CandidateDecisionItem> decisions) {}
+    public record CandidateDecisionItem(@NotNull UUID candidateId,
+                                        @NotBlank @Schema(allowableValues = {"CREATE_NEW", "MERGE_EXISTING", "EXCLUDED"}) String decision,
+                                        UUID targetExperienceId, String title, String summary,
+                                        Map<String, Object> draftContent) {
+        AnalysisService.CandidateDecision toService() {
+            return new AnalysisService.CandidateDecision(candidateId, decision, targetExperienceId, title, summary, draftContent);
+        }
+    }
 
     public record CandidateReviewRequest(String title, String summary, Map<String, Object> draftContent,
                                          @NotBlank String status) {}
