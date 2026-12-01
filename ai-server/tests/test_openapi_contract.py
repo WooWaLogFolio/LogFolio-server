@@ -67,7 +67,7 @@ def test_openapi_freezes_shared_enum_values_and_limits() -> None:
     ] == 3
     assert components["AnalysisResponse"]["properties"]["candidates"][
         "maxItems"
-    ] == 3
+    ] == 5
     assert components["AnalysisResponse"]["properties"]["questions"][
         "maxItems"
     ] == 2
